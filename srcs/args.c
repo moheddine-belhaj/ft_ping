@@ -20,7 +20,10 @@ typedef struct s_opt
 	t_opt_id	id;
 }	t_opt;
 
-static const t_opt	g_opts[] = {
+/* Option table, kept local so g_stop stays the only global. */
+static const t_opt	*ft_opts(void)
+{
+	static const t_opt	opts[] = {
 	{"verbose", 'v', 0, OPT_VERBOSE},
 	{"help", '?', 0, OPT_HELP},
 	{"usage", 0, 0, OPT_USAGE},
@@ -34,7 +37,10 @@ static const t_opt	g_opts[] = {
 	{"ignore-routing", 'r', 0, OPT_ROUTING},
 	{"preload", 'l', 1, OPT_PRELOAD},
 	{NULL, 0, 0, 0}
-};
+	};
+
+	return (opts);
+}
 
 static int	ft_bad_option(const char *prog, const char *fmt, const char *arg)
 {
@@ -163,7 +169,7 @@ static int	ft_parse_long(t_ping *p, char **argv, int *i)
 	const char	*val = a[len] ? a + len + 1 : NULL;
 	const t_opt	*o;
 
-	for (o = g_opts; o->name; o++)
+	for (o = ft_opts(); o->name; o++)
 		if (strlen(o->name) == len && !strncmp(o->name, a, len))
 			break ;
 	if (!o->name)
@@ -189,7 +195,7 @@ static int	ft_parse_short(t_ping *p, char **argv, int *i)
 
 	for (a = argv[*i] + 1; *a; a++)
 	{
-		for (o = g_opts; o->name; o++)
+		for (o = ft_opts(); o->name; o++)
 			if (o->letter == *a)
 				break ;
 		bad[0] = *a;

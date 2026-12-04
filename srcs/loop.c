@@ -1,8 +1,8 @@
 #include <errno.h>
-#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/select.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #include "ft_ping.h"
@@ -34,8 +34,9 @@ static int	ft_wait_replies(t_ping *p, const struct timeval *deadline,
 	const struct timeval *end)
 {
 	unsigned char	buf[PING_RECV_BUF] __attribute__((aligned(8)));
-	struct pollfd	pfd = {p->sockfd, POLLIN, 0};
+	fd_set			rfds;
 	struct timeval	now;
+	struct timeval	tv;
 	double			left;
 	ssize_t			n;
 
@@ -47,7 +48,11 @@ static int	ft_wait_replies(t_ping *p, const struct timeval *deadline,
 			left = ft_timeval_diff_ms(end, &now);
 		if (left <= 0)
 			return (end && ft_timeval_diff_ms(end, &now) <= 0);
-		if (poll(&pfd, 1, (int)left + 1) <= 0)
+		tv.tv_sec = (long)left / 1000;
+		tv.tv_usec = ((long)(left * 1000)) % 1000000;
+		FD_ZERO(&rfds);
+		FD_SET(p->sockfd, &rfds);
+		if (select(p->sockfd + 1, &rfds, NULL, NULL, &tv) <= 0)
 			continue ;
 		n = recvfrom(p->sockfd, buf, sizeof(buf), 0, NULL, NULL);
 		if (n > 0)
