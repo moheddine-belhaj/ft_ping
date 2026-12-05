@@ -59,6 +59,34 @@ Examples:
 
 Press Ctrl-C to stop and print the statistics.
 
+## Flags
+
+Think of `ping` as knocking on a door to see if someone is home. Each flag changes how you knock.
+
+| Flag | In simple words | Example |
+|---|---|---|
+| `-v`, `--verbose` | **Show more details.** When something goes wrong, it also prints the header of the packet that caused the error. | `ft_ping -v 8.8.8.8` |
+| `-?`, `--help` | **Show the manual.** Lists all flags and exits. | `ft_ping -?` |
+| `--usage` | **Show a short summary** of the flags and exit. | `ft_ping --usage` |
+| `--ttl=N` | **How many routers the packet may cross** before it dies (1-255). With `1` it dies at the first router and you get "Time to live exceeded". | `ft_ping --ttl=1 8.8.8.8` |
+| `-n`, `--numeric` | **Don't turn IPs into names.** Already the default here, so it changes nothing. | `ft_ping -n 8.8.8.8` |
+| `-w N`, `--timeout=N` | **Stop after N seconds** without pressing Ctrl-C. One last packet is sent at the end. | `ft_ping -w 5 8.8.8.8` |
+| `-W N`, `--linger=N` | **How long to wait for an answer.** Accepted but has no effect (it only matters with a packet count). | `ft_ping -W 2 8.8.8.8` |
+| `-s N`, `--size=N` | **Size of the message** in data bytes (default 56, max 65399). Below 16 bytes there is no timestamp, so no `time=`. | `ft_ping -s 200 8.8.8.8` |
+| `-T N`, `--tos=N` | **Priority label** on the packet (Type of Service, 0-255). Routers may treat it as more or less urgent. | `ft_ping -T 16 8.8.8.8` |
+| `-p HEX`, `--pattern=HEX` | **Fill the message with a pattern** (up to 16 hex bytes). `-p ff` gives `ff ff ff...`. | `ft_ping -p ff 8.8.8.8` |
+| `-r`, `--ignore-routing` | **Only talk to machines on your own network.** Anything farther fails with "Network is unreachable". | `ft_ping -r 192.168.1.1` |
+| `-l N`, `--preload=N` | **Send N packets right away,** back to back, before going back to one per second. | `ft_ping -l 3 8.8.8.8` |
+
+Flags can be combined, for example `ft_ping -vn -w 3 8.8.8.8`. Accepted value forms: `-s 56`, `-s56`, `--size=56`, `--size 56`.
+
+By purpose:
+- **Information:** `-?`, `--usage`, `-v`
+- **How long it runs:** `-w`, `-W`
+- **Change the packet:** `-s`, `-p`, `--ttl`, `-T`
+- **Change how it is sent:** `-r`, `-l`
+- **No effect in this implementation:** `-n`, `-W`
+
 ## Project layout
 
 ```
